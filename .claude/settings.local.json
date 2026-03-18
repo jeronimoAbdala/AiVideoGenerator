@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm show:*)",
+      "Bash(/c/Users/jeroa/Code/CloudeProjects/.claude/worktrees/funny-clarke/.env.example:*)",
+      "Bash(/c/Users/jeroa/Code/CloudeProjects/.claude/worktrees/funny-clarke/references/providers.md:*)",
+      "Bash(node -e \"const g = require\\(''@google/genai''\\); console.log\\(Object.keys\\(g\\)\\)\")",
+      "Bash(node -e \"const { GoogleGenAI } = require\\(''@google/genai''\\); const ai = new GoogleGenAI\\({apiKey:''x''}\\); console.log\\(''models methods:'', Object.getOwnPropertyNames\\(Object.getPrototypeOf\\(ai.models\\)\\)\\); console.log\\(''operations methods:'', Object.getOwnPropertyNames\\(Object.getPrototypeOf\\(ai.operations\\)\\)\\)\")",
+      "Bash(node -e \":*)",
+      "Bash(xargs grep:*)",
+      "Bash(/c/Users/jeroa/Code/CloudeProjects/.claude/worktrees/funny-clarke/backend/.env.example:*)",
+      "Bash(npx prisma:*)",
+      "Bash(node -e \"require\\(''./src/domain/usecases/generations/GeneratePresentationUseCase''\\); console.log\\(''OK''\\)\")"
+    ]
+  }
+}

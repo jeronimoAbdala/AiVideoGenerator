@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Presentation {
+  id          String       @id @default(cuid())
+  title       String
+  basePrompt  String       @db.Text
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+  generations Generation[]
+
+  @@index([deletedAt])
+}
+
+model Generation {
+  id               String           @id @default(cuid())
+  presentationId   String
+  generationNumber Int
+  enhancedPrompt   String?          @db.Text
+  status           GenerationStatus @default(PENDING)
+  generationType   String           @default("TEXT")   // "TEXT" | "IMAGE"
+  sourceImagePath  String?                              // local path to uploaded image
+  videoJobId       String?
+  videoUrl         String?
+  audioUrl         String?
+  durationSeconds  Int              @default(5)
+  errorMessage     String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  presentation Presentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+  observations Observation[]
+
+  @@unique([presentationId, generationNumber])
+  @@index([status])
+}
+
+model Observation {
+  id           String     @id @default(cuid())
+  generationId String
+  timestampMs  Int
+  text         String     @db.Text
+  createdAt    DateTime   @default(now())
+
+  generation Generation @relation(fields: [generationId], references: [id], onDelete: Cascade)
+
+  @@index([generationId])
+}
