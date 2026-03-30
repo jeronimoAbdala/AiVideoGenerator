@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veo Generator — Documentación MVP</title>
+<style>
+  :root {
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --purple-dim: #312e81;
+    --bg: #ffffff;
+    --bg-section: #f8f7ff;
+    --bg-code: #1e1e2e;
+    --text: #1a1a2e;
+    --text-muted: #6b6b8a;
+    --border: #e2e0f0;
+    --green: #16a34a;
+    --red: #dc2626;
+    --blue: #2563eb;
+    --yellow: #d97706;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 40px;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    text-align: center;
+    padding: 60px 0 50px;
+    border-bottom: 3px solid var(--purple);
+    margin-bottom: 48px;
+    page-break-after: always;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: var(--purple-dim);
+    color: var(--purple-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--purple);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .cover .subtitle {
+    font-size: 17px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .cover-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .cover-meta-item {
+    text-align: center;
+  }
+  .cover-meta-item .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .cover-meta-item .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--bg-section);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 48px;
+    page-break-after: always;
+  }
+  .toc h2 { font-size: 16px; color: var(--purple); margin-bottom: 16px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 8px; }
+  .toc a { color: var(--text); text-decoration: none; font-size: 13px; }
+  .toc a:hover { color: var(--purple); }
+  .toc .toc-sub { font-size: 12px; color: var(--text-muted); padding-left: 16px; }
+
+  /* ── Sections ── */
+  .section { margin-bottom: 48px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-number {
+    width: 32px;
+    height: 32px;
+    background: var(--purple);
+    color: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  h2 { font-size: 22px; color: var(--text); font-weight: 700; }
+  h3 { font-size: 16px; color: var(--purple); font-weight: 600; margin: 24px 0 12px; }
+  h4 { font-size: 13px; color: var(--text); font-weight: 600; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  p { margin-bottom: 12px; color: var(--text-muted); }
+  strong { color: var(--text); }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--bg-code);
+    color: #cdd6f4;
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid #313244;
+  }
+  .comment { color: #6c7086; }
+  .string  { color: #a6e3a1; }
+  .keyword { color: #cba6f7; }
+  .prop    { color: #89b4fa; }
+  .value   { color: #fab387; }
+
+  code {
+    background: #f0edff;
+    color: var(--purple);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  thead tr { background: var(--bg-section); }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    color: var(--text-muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  td code { font-size: 11px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #faf9ff; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .badge-purple { background: #ede9fe; color: var(--purple); }
+  .badge-green  { background: #dcfce7; color: var(--green); }
+  .badge-red    { background: #fee2e2; color: var(--red); }
+  .badge-blue   { background: #dbeafe; color: var(--blue); }
+  .badge-yellow { background: #fef3c7; color: var(--yellow); }
+  .badge-gray   { background: #f3f4f6; color: #6b7280; }
+
+  /* ── Cards / callouts ── */
+  .callout {
+    border-left: 4px solid var(--purple);
+    background: #faf9ff;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .callout.warn  { border-color: var(--yellow); background: #fffbeb; }
+  .callout.info  { border-color: var(--blue);   background: #eff6ff; }
+  .callout.ok    { border-color: var(--green);  background: #f0fdf4; }
+  .callout-title { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; color: var(--purple); }
+  .callout.warn  .callout-title { color: var(--yellow); }
+  .callout.info  .callout-title { color: var(--blue); }
+  .callout.ok    .callout-title { color: var(--green); }
+
+  /* ── Flow diagrams (ASCII-style) ── */
+  .flow {
+    background: #f8f7ff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'Cascadia Code', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text);
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  /* ── Two column grid ── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--bg-section);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .card h4 { margin-top: 0; }
+
+  /* ── Steps ── */
+  .steps { counter-reset: step; margin: 16px 0; }
+  .step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    background: var(--purple);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-content strong { display: block; color: var(--text); margin-bottom: 4px; }
+  .step-content p { margin: 0; font-size: 13px; }
+
+  /* ── Roadmap ── */
+  .roadmap-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    background: var(--bg-section);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .roadmap-item .prio {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    width: 20px;
+    text-align: center;
+    padding-top: 2px;
+  }
+  .roadmap-item .prio.p1 { color: var(--red); }
+  .roadmap-item .prio.p2 { color: var(--yellow); }
+  .roadmap-item .prio.p3 { color: var(--blue); }
+  .roadmap-item .prio.p4 { color: var(--text-muted); }
+  .roadmap-item .name { font-weight: 600; font-size: 13px; color: var(--text); }
+  .roadmap-item .desc { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Page breaks ── */
+  .page-break { page-break-before: always; }
+
+  /* ── Print ── */
+  @media print {
+    body { padding: 20px 28px; font-size: 12px; }
+    pre  { font-size: 10.5px; }
+    .cover { padding: 40px 0 36px; }
+    .cover h1 { font-size: 34px; }
+    a { color: inherit; text-decoration: none; }
+    .toc { page-break-after: always; }
+    h2 { page-break-before: auto; }
+    h3, h4 { page-break-after: avoid; }
+    pre, table, .flow { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ COVER -->
+<div class="cover">
+  <div class="cover-badge">Documentación Técnica</div>
+  <h1>Veo Generator</h1>
+  <p class="subtitle">Plataforma de generación de video con IA — Documentación completa del MVP</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><span class="label">Versión</span><span class="value">MVP 1.0</span></div>
+    <div class="cover-meta-item"><span class="label">Fecha</span><span class="value">Marzo 2026</span></div>
+    <div class="cover-meta-item"><span class="label">Backend</span><span class="value">Node.js + Express</span></div>
+    <div class="cover-meta-item"><span class="label">Frontend</span><span class="value">React 18 + Vite</span></div>
+    <div class="cover-meta-item"><span class="label">Base de datos</span><span class="value">PostgreSQL + Prisma</span></div>
+    <div class="cover-meta-item"><span class="label">IA</span><span class="value">Google Veo 2 / Veo 3</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ TOC -->
+<div class="toc">
+  <h2>Índice de contenidos</h2>
+  <ol>
+    <li><a href="#s1">¿Qué es este sistema?</a></li>
+    <li><a href="#s2">Arquitectura general</a></li>
+    <li><a href="#s3">Base de datos — 5 modelos</a></li>
+    <li><a href="#s4">Estructura del backend (Clean Architecture)</a></li>
+    <li><a href="#s5">API Endpoints completos</a></li>
+    <li><a href="#s6">Flujos principales del sistema</a>
+      <div class="toc-sub">6.1 Autenticación · 6.2 Generación de video · 6.3 Regeneración con observaciones</div>
+    </li>
+    <li><a href="#s7">Frontend — Páginas y componentes</a></li>
+    <li><a href="#s8">Sistema de auditoría</a></li>
+    <li><a href="#s9">Seguridad implementada</a></li>
+    <li><a href="#s10">Configuración y puesta en marcha</a></li>
+    <li><a href="#s11">Roadmap — Próximos pasos</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 1. QUÉ ES -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2>¿Qué es este sistema?</h2>
+  </div>
+
+  <p>
+    <strong>Veo Generator</strong> es una plataforma web multi-usuario para la generación iterativa de videos usando
+    inteligencia artificial. Permite a equipos de trabajo crear videos a partir de texto o imágenes, revisar los
+    resultados en un editor, añadir observaciones con timestamps y regenerar versiones mejoradas — todo trazado
+    en un registro de auditoría.
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Propuesta de valor</h4>
+      <p>El ciclo <strong>Crear → Revisar → Anotar → Regenerar</strong> permite refinar un video en pocas iteraciones sin perder el historial de cambios. Cada observación del reviewer se incorpora al prompt de la siguiente versión.</p>
+    </div>
+    <div class="card">
+      <h4>Usuarios objetivo</h4>
+      <p>Equipos de producción de contenido, agencias de marketing, departamentos de comunicación que necesitan generar videos cortos (5–8s) para campañas o presentaciones.</p>
+    </div>
+  </div>
+
+  <div class="callout ok">
+    <div class="callout-title">Estado actual</div>
+    El MVP está implementado y listo para conectar a una base de datos PostgreSQL real. Incluye multi-usuario, auditoría completa, gestión de usuarios y panel de estadísticas funcional.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 2. ARQUITECTURA -->
+<div class="section page-break" id="s2">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <h2>Arquitectura general</h2>
+  </div>
+
+  <div class="flow">
+┌─────────────────────────────────────────────────────────────────────┐
+│                          FRONTEND                                   │
+│   React 18 + Vite + React Router 6 + Zustand                       │
+│   Puerto: 5173                                                      │
+│   Proxy: /api → http://localhost:3001                               │
+└──────────────────────────────┬──────────────────────────────────────┘
+                               │ HTTP/REST  •  Bearer Token (JWT)
+┌──────────────────────────────▼──────────────────────────────────────┐
+│                          BACKEND                                    │
+│   Express.js + Clean Architecture  •  Puerto: 3001                 │
+│                                                                     │
+│   ┌─────────────────┐  ┌─────────────────┐  ┌────────────────────┐ │
+│   │  presentation/  │  │    domain/      │  │  infrastructure/  │ │
+│   │  routes         │→ │    usecases     │→ │  DB + AI + Storage│ │
+│   │  middleware     │  │  (lógica pura)  │  │                   │ │
+│   └─────────────────┘  └─────────────────┘  └────────────────────┘ │
+└──────────────────────────────┬──────────────────────────────────────┘
+                               │ Prisma ORM
+┌──────────────────────────────▼──────────────────────────────────────┐
+│                        PostgreSQL                                   │
+│   User · Presentation · Generation · Observation · AuditLog        │
+└──────────────────────────────┬──────────────────────────────────────┘
+                               │ @google/genai SDK
+┌──────────────────────────────▼──────────────────────────────────────┐
+│                      Google Veo API                                 │
+│   veo-2.0-generate-001 (estable) · veo-3.0-generate-preview (nuevo) │
+│   Text-to-video  ·  Image-to-video  ·  Audio (Veo 3)               │
+└─────────────────────────────────────────────────────────────────────┘
+  </div>
+
+  <h3>Principio de Clean Architecture</h3>
+  <p>Las capas se comunican hacia adentro — la lógica de negocio (<code>domain/usecases</code>) no conoce Express ni Prisma. Esto hace que los use cases sean testeables de forma aislada y que el framework sea reemplazable.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Regla de dependencias</h4>
+      <p><code>presentation</code> → <code>domain</code> → <code>infrastructure</code><br>
+      El dominio nunca importa desde la presentación.</p>
+    </div>
+    <div class="card">
+      <h4>Stack tecnológico</h4>
+      <p>Node.js · Express · Prisma · PostgreSQL · bcryptjs · JWT · React · Zustand · Vite</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 3. BASE DE DATOS -->
+<div class="section page-break" id="s3">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <h2>Base de datos — 5 modelos</h2>
+  </div>
+
+  <h3>Modelo User</h3>
+  <table>
+    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>cuid (PK)</td><td>Identificador único generado automáticamente</td></tr>
+      <tr><td><code>email</code></td><td>String UNIQUE</td><td>Email de login (se guarda en minúsculas)</td></tr>
+      <tr><td><code>password</code></td><td>String</td><td>Hash bcrypt con 12 rounds de salt</td></tr>
+      <tr><td><code>name</code></td><td>String?</td><td>Nombre opcional para mostrar en el sidebar</td></tr>
+      <tr><td><code>role</code></td><td>ADMIN | USER</td><td>ADMIN ve todo y gestiona usuarios; USER ve solo lo suyo</td></tr>
+      <tr><td><code>createdAt / updatedAt</code></td><td>DateTime</td><td>Timestamps automáticos</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Modelo Presentation</h3>
+  <table>
+    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>cuid (PK)</td><td></td></tr>
+      <tr><td><code>title</code></td><td>String</td><td>Auto-generado del prompt si no se provee</td></tr>
+      <tr><td><code>basePrompt</code></td><td>Text</td><td>El prompt original del usuario (inmutable)</td></tr>
+      <tr><td><code>userId</code></td><td>FK → User?</td><td>Nullable para compatibilidad con datos previos</td></tr>
+      <tr><td><code>deletedAt</code></td><td>DateTime?</td><td>Soft delete — el registro no se borra físicamente</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Modelo Generation</h3>
+  <table>
+    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>presentationId</code></td><td>FK → Presentation (CASCADE)</td><td></td></tr>
+      <tr><td><code>generationNumber</code></td><td>Int</td><td>1, 2, 3… por cada regeneración. UNIQUE con presentationId</td></tr>
+      <tr><td><code>enhancedPrompt</code></td><td>Text?</td><td>Prompt mejorado con las observaciones del reviewer</td></tr>
+      <tr><td><code>status</code></td><td>PENDING | PROCESSING | COMPLETED | FAILED</td><td></td></tr>
+      <tr><td><code>generationType</code></td><td>"TEXT" | "IMAGE"</td><td>Modo de generación</td></tr>
+      <tr><td><code>videoJobId</code></td><td>String?</td><td>ID de operación en Google Veo (p.ej. "operations/abc123")</td></tr>
+      <tr><td><code>videoUrl</code></td><td>String?</td><td>URL del video una vez completado</td></tr>
+      <tr><td><code>audioUrl</code></td><td>String?</td><td>Audio generado por Veo 3</td></tr>
+      <tr><td><code>durationSeconds</code></td><td>Int (default: 5)</td><td>5 u 8 segundos</td></tr>
+      <tr><td><code>errorMessage</code></td><td>String?</td><td>Mensaje de error si status = FAILED</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Modelo Observation</h3>
+  <table>
+    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>generationId</code></td><td>FK → Generation (CASCADE)</td><td></td></tr>
+      <tr><td><code>timestampMs</code></td><td>Int</td><td>Milisegundo en el video (ej. 2500 = segundo 2.5)</td></tr>
+      <tr><td><code>text</code></td><td>Text</td><td>La observación del reviewer</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Modelo AuditLog</h3>
+  <table>
+    <thead><tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>userId</code></td><td>FK → User</td><td></td></tr>
+      <tr><td><code>action</code></td><td>String</td><td>LOGIN · LOGOUT · CREATE_PRESENTATION · DELETE_PRESENTATION · GENERATE_VIDEO · ADD_OBSERVATION · REGENERATE · CREATE_USER · DELETE_USER</td></tr>
+      <tr><td><code>entity</code></td><td>String?</td><td>"Presentation" | "Generation" | "User"</td></tr>
+      <tr><td><code>entityId</code></td><td>String?</td><td>ID del objeto afectado</td></tr>
+      <tr><td><code>metadata</code></td><td>Json?</td><td>Datos extras: { model, duration, title… }</td></tr>
+      <tr><td><code>createdAt</code></td><td>DateTime</td><td>Indexado para queries de rango de fechas</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">Nota de diseño</div>
+    El AuditLog se escribe siempre en <strong>fire-and-forget</strong> (no bloquea la respuesta al cliente). Un fallo al registrar la auditoría no interrumpe la operación principal.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 4. BACKEND -->
+<div class="section page-break" id="s4">
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <h2>Estructura del backend</h2>
+  </div>
+
+  <pre><code>backend/
+├── prisma/
+│   ├── schema.prisma          <span class="comment">← 5 modelos + 2 enums (UserRole, GenerationStatus)</span>
+│   └── seed.js                <span class="comment">← crea el admin inicial desde .env</span>
+│
+├── services/
+│   └── usageTracker.js        <span class="comment">← tracker de costos en JSON (legacy)</span>
+│
+└── src/
+    ├── core/
+    │   ├── config.js          <span class="comment">← todas las env vars centralizadas</span>
+    │   └── errors.js          <span class="comment">← AppError · NotFoundError · UnauthorizedError · ValidationError · ConflictError</span>
+    │
+    ├── domain/usecases/
+    │   ├── auth/
+    │   │   ├── LoginUseCase.js        <span class="comment">← busca en DB + bcrypt.compare + JWT</span>
+    │   │   └── RegisterUseCase.js     <span class="comment">← valida + bcrypt.hash + crea usuario</span>
+    │   ├── users/
+    │   │   ├── ListUsersUseCase.js
+    │   │   ├── CreateUserUseCase.js
+    │   │   └── DeleteUserUseCase.js
+    │   ├── presentations/
+    │   │   ├── CreatePresentationUseCase.js   <span class="comment">← guarda userId + audit log</span>
+    │   │   ├── ListPresentationsUseCase.js    <span class="comment">← filtra por userId (admin ve todo)</span>
+    │   │   ├── GetPresentationUseCase.js
+    │   │   └── DeletePresentationUseCase.js   <span class="comment">← verifica ownership + audit</span>
+    │   ├── generations/
+    │   │   ├── GeneratePresentationUseCase.js       <span class="comment">← submite a Veo + audit</span>
+    │   │   ├── GetGenerationStatusUseCase.js
+    │   │   └── RegenerateWithObservationsUseCase.js <span class="comment">← construye enhanced prompt</span>
+    │   ├── observations/
+    │   │   ├── AddObservationUseCase.js    <span class="comment">← + audit log</span>
+    │   │   └── DeleteObservationUseCase.js
+    │   └── usage/
+    │       └── GetAuditStatsUseCase.js     <span class="comment">← stats reales desde DB</span>
+    │
+    ├── infrastructure/
+    │   ├── db/
+    │   │   ├── prismaClient.js
+    │   │   ├── UserRepository.js          <span class="comment">← findByEmail · findAll · create · delete</span>
+    │   │   ├── AuditLogRepository.js      <span class="comment">← create · findRecent · countByDay</span>
+    │   │   ├── PresentationRepository.js  <span class="comment">← soporta filtro por userId</span>
+    │   │   ├── GenerationRepository.js
+    │   │   └── ObservationRepository.js
+    │   ├── ai/
+    │   │   └── GoogleVeoAdapter.js        <span class="comment">← submitTextToVideo · submitImageToVideo · pollJob</span>
+    │   ├── storage/
+    │   │   └── LocalStorageAdapter.js
+    │   └── generationPoller.js            <span class="comment">← proceso en background cada 10s</span>
+    │
+    └── presentation/
+        ├── server.js                      <span class="comment">← Express app · auth global · rutas</span>
+        ├── middleware/
+        │   ├── authenticate.js            <span class="comment">← JWT verify → req.user = {id, email, role}</span>
+        │   ├── requireAdmin.js            <span class="comment">← verifica role === 'ADMIN'</span>
+        │   └── errorHandler.js
+        └── routes/
+            ├── auth.js          <span class="comment">← /login /register /logout /me</span>
+            ├── presentations.js
+            ├── generations.js
+            ├── observations.js
+            ├── users.js         <span class="comment">← solo admin</span>
+            └── audit.js         <span class="comment">← /stats /logs</span></code></pre>
+
+  <h3>Background Poller</h3>
+  <p>El <code>generationPoller.js</code> arranca cuando inicia el servidor y consulta Google Veo cada <strong>10 segundos</strong> por todas las generaciones con status <code>PROCESSING</code>. Cuando Veo confirma que el video está listo, descarga el archivo, actualiza <code>videoUrl</code> y cambia el status a <code>COMPLETED</code>.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 5. API -->
+<div class="section page-break" id="s5">
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <h2>API Endpoints completos</h2>
+  </div>
+
+  <h3>Públicos — sin autenticación</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/health</code></td><td>Estado del servidor y timestamp</td></tr>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/auth/login</code></td><td>Login con email + password → devuelve JWT + user</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Auth — requiere Bearer token</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/auth/register</code></td><td>Crear usuario <span class="badge badge-purple">solo admin</span></td></tr>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/auth/logout</code></td><td>Cierra sesión + registra en AuditLog</td></tr>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/auth/me</code></td><td>Perfil del usuario actual (id, email, role)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Presentaciones</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/presentations</code></td><td>Listar presentaciones del usuario (admin ve todas). Query: page, limit</td></tr>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/presentations</code></td><td>Crear + lanzar generación. Acepta JSON (text) o multipart (image). Body: title, basePrompt, model, durationSeconds, file?</td></tr>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/presentations/:id</code></td><td>Presentación con todas sus generaciones y observaciones</td></tr>
+      <tr><td><span class="badge badge-red">DELETE</span></td><td><code>/api/presentations/:id</code></td><td>Soft delete. Los usuarios solo borran las propias</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Generaciones</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/generations/:id/status</code></td><td>Estado actual: status, videoUrl, errorMessage</td></tr>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/generations/:id/regenerate</code></td><td>Regenerar con observaciones. Body: model (opcional)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Observaciones</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/generations/:id/observations</code></td><td>Añadir observación. Body: timestampMs (int), text (string)</td></tr>
+      <tr><td><span class="badge badge-red">DELETE</span></td><td><code>/api/observations/:id</code></td><td>Eliminar observación</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Usuarios <span class="badge badge-purple">solo admin</span></h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/users</code></td><td>Listar usuarios paginados</td></tr>
+      <tr><td><span class="badge badge-blue">POST</span></td><td><code>/api/users</code></td><td>Crear usuario. Body: email, password, name?, role?</td></tr>
+      <tr><td><span class="badge badge-red">DELETE</span></td><td><code>/api/users/:id</code></td><td>Eliminar usuario (no puede borrarse a sí mismo)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Auditoría y estadísticas</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/audit/stats</code></td><td>Stats de generaciones + actividad diaria + log reciente</td></tr>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/audit/logs</code></td><td>Últimos 50 logs de todos los usuarios <span class="badge badge-purple">solo admin</span></td></tr>
+      <tr><td><span class="badge badge-green">GET</span></td><td><code>/api/usage</code></td><td>Costos estimados de la API (usageTracker en JSON)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 6. FLUJOS -->
+<div class="section page-break" id="s6">
+  <div class="section-header">
+    <div class="section-number">6</div>
+    <h2>Flujos principales del sistema</h2>
+  </div>
+
+  <h3>6.1 — Autenticación</h3>
+  <div class="flow">
+Usuario             Frontend              Backend              PostgreSQL
+   │                   │                     │                     │
+   │── email+password ─►│                     │                     │
+   │                   │── POST /api/auth/login ─────────────────► │
+   │                   │                     │── findByEmail ──────►│
+   │                   │                     │◄── { user row } ─────│
+   │                   │                     │                     │
+   │                   │                     │── bcrypt.compare()   │
+   │                   │                     │   (password vs hash) │
+   │                   │                     │                     │
+   │                   │                     │── jwt.sign({         │
+   │                   │                     │     sub: user.id,    │
+   │                   │                     │     email, role      │
+   │                   │                     │   }, expires: 30d)   │
+   │                   │                     │                     │
+   │                   │                     │── AuditLog(LOGIN)    │
+   │                   │◄── { token, user } ──│                     │
+   │                   │                     │                     │
+   │                   │  localStorage:      │                     │
+   │                   │  "token" = jwt      │                     │
+   │                   │  "user"  = {id,     │                     │
+   │                   │    email, role}      │                     │
+   │                   │                     │                     │
+   │  Siguiente request│                     │                     │
+   │                   │── Authorization: Bearer &lt;jwt&gt; ──────────► │
+   │                   │                     │── jwt.verify()       │
+   │                   │                     │  req.user = {        │
+   │                   │                     │    id, email, role } │</div>
+
+  <div class="callout info">
+    <div class="callout-title">Auto-logout en 401</div>
+    El cliente HTTP del frontend (<code>client.js</code>) intercepta cualquier respuesta 401 y automáticamente limpia el localStorage y redirige a <code>/login</code>.
+  </div>
+
+  <h3>6.2 — Generación de video (texto o imagen)</h3>
+  <div class="flow">
+1. Usuario escribe prompt "Un héroe camina bajo la lluvia"
+   Selecciona: modelo Veo 2, duración 5s
+   │
+2. POST /api/presentations   (multipart si hay imagen, JSON si es texto)
+   │
+   Backend:
+   ├── Crea Presentation { title, basePrompt, userId }
+   ├── Crea Generation   { status: PENDING, generationNumber: 1 }
+   └── Fire-and-forget → GeneratePresentationUseCase
+          │
+3. GeneratePresentationUseCase:
+   ├── generation.status → PROCESSING
+   ├── GoogleVeoAdapter.submitTextToVideo(prompt, "veo-2.0-generate-001", 5)
+   │     └── Devuelve operationName: "operations/abc123def456"
+   ├── generation.videoJobId = operationName
+   ├── usageTracker.track({ model, type: "video", durationSeconds: 5 })
+   └── AuditLog { action: GENERATE_VIDEO, metadata: { model, durationSeconds } }
+   │
+4. Frontend redirige a /editor/:generationId
+   Polling cada 5s → GET /api/generations/:id/status
+   │
+5. Background Poller (corre en el servidor cada 10s):
+   ├── Encuentra generaciones con status PROCESSING
+   ├── GoogleVeoAdapter.pollJob("operations/abc123def456")
+   │     ├── Si Veo responde: done = true → descarga video
+   │     └── Si Veo responde: done = false → espera siguiente ciclo
+   │
+   Cuando completa:
+   ├── generation.videoUrl = "/uploads/videos/abc.mp4"
+   ├── generation.status   = COMPLETED
+   └── Frontend detecta COMPLETED → muestra el video al usuario</div>
+
+  <h3>6.3 — Regeneración con observaciones</h3>
+  <div class="flow">
+Video v1 mostrado en el editor
+│
+Reviewer añade observaciones:
+  ● [0:02] → "El cielo debería ser más oscuro, tormenta inminente"
+  ● [0:04] → "La cámara debe acercarse al protagonista"
+  ● [0:05] → "El final necesita más dramatismo"
+│
+POST /api/generations/:id/regenerate
+│
+RegenerateWithObservationsUseCase:
+│
+  Ordena observaciones por timestampMs
+  │
+  enhancedPrompt = basePrompt + "\n\nReviewer observations:\n" +
+    "- [0:02] El cielo debería ser más oscuro, tormenta inminente\n" +
+    "- [0:04] La cámara debe acercarse al protagonista\n" +
+    "- [0:05] El final necesita más dramatismo\n\n" +
+    "Apply all indicated changes..."
+  │
+  Crea Generation { generationNumber: 2, enhancedPrompt, status: PENDING }
+  Lanza GeneratePresentationUseCase con el enhancedPrompt
+  AuditLog { action: REGENERATE, metadata: { previousGenerationId, model } }
+│
+EditorPage muestra tabs:  [ v1 ]  [ v2 ← activa ]
+  v1: video original
+  v2: video mejorado con las observaciones</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 7. FRONTEND -->
+<div class="section page-break" id="s7">
+  <div class="section-header">
+    <div class="section-number">7</div>
+    <h2>Frontend — Páginas y componentes</h2>
+  </div>
+
+  <h3>Árbol de rutas</h3>
+  <pre><code>/login                     <span class="comment">← pública</span>
+/                          <span class="comment">← Dashboard (RequireAuth)</span>
+/presentations/new         <span class="comment">← Crear nuevo video (RequireAuth)</span>
+/editor/:generationId      <span class="comment">← Editor (RequireAuth)</span>
+/settings                  <span class="comment">← Configuración (RequireAuth)</span>
+/users                     <span class="comment">← Gestión de usuarios (RequireAdmin)</span></code></pre>
+
+  <h3>Login Page <code>/login</code></h3>
+  <p>Formulario de email + password con tema oscuro y acento púrpura. En éxito guarda <code>{ token, user }</code> en localStorage vía Zustand y redirige al dashboard.</p>
+
+  <h3>Dashboard <code>/</code></h3>
+  <p>Grid de tarjetas de presentaciones del usuario. Cada tarjeta muestra título, fecha, estado del último video (<span class="badge badge-green">COMPLETED</span> <span class="badge badge-yellow">PROCESSING</span> <span class="badge badge-red">FAILED</span>) y botón de eliminar con confirmación. Los admins ven todos los proyectos del sistema.</p>
+
+  <h3>New Presentation <code>/presentations/new</code></h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Modo texto</h4>
+      <p>Textarea para el prompt. Selector de modelo (Veo 2 / Veo 3). Selector de duración (5s u 8s). Submit envía JSON a <code>POST /api/presentations</code>.</p>
+    </div>
+    <div class="card">
+      <h4>Modo imagen</h4>
+      <p>Drag & drop o click para subir imagen (max 50MB). El prompt es opcional (describe lo que debe pasar). Submit envía multipart/form-data.</p>
+    </div>
+  </div>
+
+  <h3>Editor <code>/editor/:generationId</code></h3>
+  <pre><code>┌────────────────────────────────────┬───────────────────────────────────────┐
+│          VIDEO PLAYER              │        PANEL OBSERVACIONES            │
+│                                    │                                       │
+│  ┌──────────────────────────────┐  │  Añadir observación:                  │
+│  │                              │  │  [m:ss]  [Texto...]  [+ Añadir]       │
+│  │      (video o spinner)       │  │                                       │
+│  │                              │  │  Lista de observaciones:              │
+│  └──────────────────────────────┘  │  ● 0:02 — El cielo más oscuro         │
+│  [▶ ──────────●───────────]       │  ● 0:04 — Acercar cámara        [✕]   │
+│                                    │  ● 0:05 — Más dramatismo al final      │
+│  Versiones:  [v1]  [v2]  [v3]     │                                       │
+│                                    │  [  Regenerar con observaciones  ]    │
+└────────────────────────────────────┴───────────────────────────────────────┘</code></pre>
+  <p>Hace polling cada 5s mientras el status es PENDING o PROCESSING. Cuando detecta COMPLETED muestra el video y detiene el polling.</p>
+
+  <h3>Settings <code>/settings</code></h3>
+  <table>
+    <thead><tr><th>Sección</th><th>Datos</th><th>Fuente</th></tr></thead>
+    <tbody>
+      <tr><td>Configuración API</td><td>Gemini API key, modelo por defecto</td><td><code>GET /api/settings</code></td></tr>
+      <tr><td>Estadísticas de generación</td><td>Total, completadas, fallidas, duración acumulada</td><td><code>GET /api/audit/stats</code></td></tr>
+      <tr><td>Dashboard de costos</td><td>$ total, hoy, sesión, requests</td><td><code>GET /api/usage</code></td></tr>
+      <tr><td>Actividad diaria</td><td>Gráfico de barras últimos 7 días</td><td><code>GET /api/usage</code></td></tr>
+      <tr><td>Log de actividad</td><td>Últimas 20 acciones con usuario y detalle</td><td><code>GET /api/audit/stats</code></td></tr>
+      <tr><td>Últimas requests</td><td>Modelo, tipo, duración, costo</td><td><code>GET /api/usage</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Users <code>/users</code> <span class="badge badge-purple">solo admin</span></h3>
+  <p>Tabla de todos los usuarios con email, nombre, rol y fecha de creación. Botón <strong>+ Nuevo usuario</strong> abre un modal para crear usuarios con email, contraseña, nombre y rol. Botón <strong>Eliminar</strong> con confirmación (el admin no puede borrarse a sí mismo).</p>
+
+  <h3>AppLayout — Sidebar</h3>
+  <pre><code>┌─────────────────────┐
+│  VEO GENERATOR      │
+│                     │
+│  ▦  Dashboard       │
+│  ✦  New Video       │
+│  ⚙  Settings        │
+│  👤 Usuarios   ← solo admin
+│                     │
+│  admin@app.com      │
+│  Cerrar sesión      │
+└─────────────────────┘</code></pre>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 8. AUDITORÍA -->
+<div class="section page-break" id="s8">
+  <div class="section-header">
+    <div class="section-number">8</div>
+    <h2>Sistema de auditoría</h2>
+  </div>
+
+  <p>Cada acción relevante del usuario genera un registro en la tabla <code>AuditLog</code>. El registro incluye quién lo hizo, qué hizo, a qué objeto y metadatos adicionales.</p>
+
+  <h3>Acciones registradas</h3>
+  <table>
+    <thead><tr><th>Acción</th><th>Trigger</th><th>Metadata</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">LOGIN</span></td><td>Usuario inicia sesión</td><td>—</td></tr>
+      <tr><td><span class="badge badge-gray">LOGOUT</span></td><td>Usuario cierra sesión</td><td>—</td></tr>
+      <tr><td><span class="badge badge-blue">CREATE_PRESENTATION</span></td><td>Nueva presentación creada</td><td>title, type (TEXT/IMAGE)</td></tr>
+      <tr><td><span class="badge badge-red">DELETE_PRESENTATION</span></td><td>Presentación eliminada</td><td>title</td></tr>
+      <tr><td><span class="badge badge-purple">GENERATE_VIDEO</span></td><td>Job enviado a Veo</td><td>model, durationSeconds, type</td></tr>
+      <tr><td><span class="badge badge-purple">REGENERATE</span></td><td>Regeneración con observaciones</td><td>previousGenerationId, model</td></tr>
+      <tr><td><span class="badge badge-yellow">ADD_OBSERVATION</span></td><td>Observación añadida al video</td><td>observationId</td></tr>
+      <tr><td><span class="badge badge-gray">DELETE_OBSERVATION</span></td><td>Observación eliminada</td><td>—</td></tr>
+      <tr><td><span class="badge badge-blue">CREATE_USER</span></td><td>Admin crea un usuario</td><td>email, role</td></tr>
+      <tr><td><span class="badge badge-red">DELETE_USER</span></td><td>Admin elimina un usuario</td><td>email</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Aislamiento de datos por rol</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Usuario normal (USER)</h4>
+      <p>Ve solo <strong>sus propias presentaciones</strong>. No puede borrar las de otros. Las estadísticas en Settings muestran solo sus datos. Sin acceso a <code>/api/users</code>.</p>
+    </div>
+    <div class="card">
+      <h4>Administrador (ADMIN)</h4>
+      <p>Ve <strong>todas las presentaciones</strong> del sistema. Puede borrar cualquiera. Accede a <code>/api/users</code> y <code>/api/audit/logs</code>. El sidebar muestra el ítem "Usuarios".</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 9. SEGURIDAD -->
+<div class="section page-break" id="s9">
+  <div class="section-header">
+    <div class="section-number">9</div>
+    <h2>Seguridad implementada</h2>
+  </div>
+
+  <table>
+    <thead><tr><th>Aspecto</th><th>Implementación</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Contraseñas</strong></td><td>bcryptjs</td><td>12 rounds de salt. Las contraseñas nunca se almacenan en texto plano ni viajan en logs</td></tr>
+      <tr><td><strong>Tokens</strong></td><td>JWT firmado</td><td>Payload: <code>{ sub, email, role }</code>. Expira en 30 días. Firmado con <code>JWT_SECRET</code></td></tr>
+      <tr><td><strong>Auth global</strong></td><td>Middleware <code>authenticate</code></td><td>Aplicado a TODOS los <code>/api/*</code> excepto <code>/api/auth/login</code></td></tr>
+      <tr><td><strong>Guard admin</strong></td><td>Middleware <code>requireAdmin</code></td><td>Protege <code>/api/users</code> y <code>/api/audit/logs</code></td></tr>
+      <tr><td><strong>Ownership</strong></td><td>Verificación en use cases</td><td>Usuarios solo pueden borrar/ver sus propias presentaciones</td></tr>
+      <tr><td><strong>CORS</strong></td><td>Express cors()</td><td>Solo acepta requests desde la URL configurada en <code>FRONTEND_URL</code></td></tr>
+      <tr><td><strong>Auto-logout</strong></td><td>Interceptor en client.js</td><td>Cualquier 401 limpia localStorage y redirige a <code>/login</code></td></tr>
+      <tr><td><strong>Soft delete</strong></td><td>Campo <code>deletedAt</code></td><td>Las presentaciones eliminadas no se borran de DB (recuperables)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="callout-title">Pendiente para producción</div>
+    El token JWT actual no tiene mecanismo de revocación. Para producción se recomienda implementar refresh tokens de corta duración (1h) almacenados en <strong>httpOnly cookie</strong>, junto con un token de refresh de larga duración (30 días).
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 10. SETUP -->
+<div class="section page-break" id="s10">
+  <div class="section-header">
+    <div class="section-number">10</div>
+    <h2>Configuración y puesta en marcha</h2>
+  </div>
+
+  <h3>Variables de entorno — <code>.env</code></h3>
+  <pre><code><span class="comment"># ── Base de datos PostgreSQL ──────────────────────────────────</span>
+<span class="prop">DATABASE_URL</span>=<span class="string">"postgresql://user:password@host:5432/veo_generator"</span>
+<span class="prop">DIRECT_URL</span>=<span class="string">"postgresql://user:password@host:5432/veo_generator"</span>
+
+<span class="comment"># ── Autenticación ─────────────────────────────────────────────</span>
+<span class="prop">ADMIN_EMAIL</span>=<span class="string">"admin@tudominio.com"</span>
+<span class="prop">ADMIN_PASSWORD</span>=<span class="string">"contraseña-segura-mínimo-12-chars"</span>
+<span class="prop">JWT_SECRET</span>=<span class="string">"cadena-aleatoria-larga-y-única-de-producción"</span>
+
+<span class="comment"># ── Google Veo API ────────────────────────────────────────────</span>
+<span class="prop">GEMINI_API_KEY</span>=<span class="string">"AIzaSy..."</span>  <span class="comment"># Obtener en aistudio.google.com/apikey</span>
+
+<span class="comment"># ── Servidor ──────────────────────────────────────────────────</span>
+<span class="prop">PORT</span>=<span class="value">3001</span>
+<span class="prop">FRONTEND_URL</span>=<span class="string">"http://localhost:5173"</span>  <span class="comment"># En producción: tu dominio</span>
+<span class="prop">NODE_ENV</span>=<span class="string">"development"</span></code></pre>
+
+  <h3>Pasos para activar el sistema</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Configura la base de datos</strong>
+        <p>Crea una base de datos PostgreSQL (Railway, Supabase, Render, o local) y actualiza <code>DATABASE_URL</code> y <code>DIRECT_URL</code> en el <code>.env</code>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Instala dependencias</strong>
+        <pre><code>npm install   <span class="comment"># desde la raíz del monorepo</span></code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Aplica la migración de base de datos</strong>
+        <pre><code>cd backend
+npx prisma migrate dev --name add_users_and_audit_logs</code></pre>
+        <p>Esto crea las tablas <code>User</code>, <code>AuditLog</code> y añade <code>userId</code> a <code>Presentation</code>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Crea el admin inicial</strong>
+        <pre><code>npm run db:seed   <span class="comment"># usa ADMIN_EMAIL y ADMIN_PASSWORD del .env</span></code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Arranca el sistema completo</strong>
+        <pre><code>cd ..
+npm run dev   <span class="comment"># arranca backend (3001) + frontend (5173) en paralelo</span></code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <strong>Accede y verifica</strong>
+        <p>Abre <code>http://localhost:5173</code> → login con las credenciales del <code>.env</code> → crea tu primera presentación.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Comandos útiles de base de datos</h3>
+  <table>
+    <thead><tr><th>Comando</th><th>Descripción</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run db:migrate</code></td><td>Aplica migraciones pendientes</td></tr>
+      <tr><td><code>npm run db:seed</code></td><td>Crea el admin inicial</td></tr>
+      <tr><td><code>npm run db:studio</code></td><td>Abre Prisma Studio (explorador visual de la BD)</td></tr>
+      <tr><td><code>npm run db:generate</code></td><td>Regenera el cliente Prisma tras cambiar el schema</td></tr>
+      <tr><td><code>npm run db:push</code></td><td>Push del schema sin migración (útil en desarrollo)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ 11. ROADMAP -->
+<div class="section page-break" id="s11">
+  <div class="section-header">
+    <div class="section-number">11</div>
+    <h2>Roadmap — Próximos pasos</h2>
+  </div>
+
+  <h3>Prioridad 1 — Crítico (hacer antes de usar en producción)</h3>
+
+  <div class="roadmap-item">
+    <div class="prio p1">P1</div>
+    <div>
+      <div class="name">Botón de descarga del video</div>
+      <div class="desc">El video está generado en <code>/uploads</code> pero no hay botón de descarga en el editor. Un <code>&lt;a download&gt;</code> en EditorPage resuelve esto en 5 minutos.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p1">P1</div>
+    <div>
+      <div class="name">Setup inicial sin seed manual</div>
+      <div class="desc">Si la BD está vacía, el servidor debería auto-crear el admin al arrancar. Actualmente hay que correr <code>npm run db:seed</code> manualmente.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p1">P1</div>
+    <div>
+      <div class="name">Verificar subida de imagen (multipart)</div>
+      <div class="desc">Confirmar que <code>NewPresentationPage</code> usa <code>api.postForm()</code> (no <code>api.post()</code>) para el modo imagen. Si usa JSON, el archivo no llega al backend.</div>
+    </div>
+  </div>
+
+  <h3>Prioridad 2 — UX que cambia la percepción del producto</h3>
+
+  <div class="roadmap-item">
+    <div class="prio p2">P2</div>
+    <div>
+      <div class="name">Toast notifications</div>
+      <div class="desc">Feedback visual de éxito/error para todas las acciones. Librería recomendada: <strong>Sonner</strong> (2kb). Actualmente los errores se muestran como <code>alert()</code> nativo o en silencio.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p2">P2</div>
+    <div>
+      <div class="name">Compartir video con link público</div>
+      <div class="desc">Endpoint <code>GET /api/videos/:id/public</code> sin autenticación. Permite enviar el resultado a un cliente sin que se registre en el sistema.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p2">P2</div>
+    <div>
+      <div class="name">Notificación del navegador cuando el video está listo</div>
+      <div class="desc">Usar la <strong>Browser Notification API</strong>. Cuando el polling detecta COMPLETED, dispara una notificación nativa. Sin backend extra — solo JavaScript en el cliente.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p2">P2</div>
+    <div>
+      <div class="name">Deploy a producción</div>
+      <div class="desc"><strong>Backend</strong> → Railway (soporte nativo Node.js + PostgreSQL). <strong>Frontend</strong> → Vercel o Netlify. Actualizar <code>FRONTEND_URL</code> y <code>CORS</code> para el dominio de producción.</div>
+    </div>
+  </div>
+
+  <h3>Prioridad 3 — Mejoras técnicas de calidad</h3>
+
+  <div class="roadmap-item">
+    <div class="prio p3">P3</div>
+    <div>
+      <div class="name">Reemplazar polling con Server-Sent Events (SSE)</div>
+      <div class="desc">Actualmente el frontend hace polling cada 5s y el poller del servidor cada 10s — máximo 15s de espera. Con SSE el servidor empuja la actualización en cuanto el video está listo, reduciendo la latencia percibida.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p3">P3</div>
+    <div>
+      <div class="name">Refresh tokens</div>
+      <div class="desc">El token JWT actual dura 30 días sin revocación posible. Implementar tokens de acceso (1h) + refresh token en httpOnly cookie (30 días) permite revocar sesiones.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p3">P3</div>
+    <div>
+      <div class="name">Tests automatizados</div>
+      <div class="desc">Los use cases del dominio son fácilmente testeables con <strong>Jest</strong> al no tener dependencias de Express. Empezar por <code>LoginUseCase</code>, <code>CreatePresentationUseCase</code> y <code>RegenerateWithObservationsUseCase</code>.</div>
+    </div>
+  </div>
+
+  <h3>Prioridad 4 — Features que añaden valor</h3>
+
+  <div class="roadmap-item">
+    <div class="prio p4">P4</div>
+    <div>
+      <div class="name">Templates de prompts</div>
+      <div class="desc">Tabla <code>PromptTemplate</code> en la BD. Los usuarios guardan y reutilizan prompts frecuentes. Selector de templates en <code>NewPresentationPage</code>.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p4">P4</div>
+    <div>
+      <div class="name">Historial visual de versiones</div>
+      <div class="desc">Mostrar v1→v2→v3 como un timeline con miniaturas (thumbnails del video), no solo tabs. Ver qué observaciones se aplicaron en cada versión.</div>
+    </div>
+  </div>
+
+  <div class="roadmap-item">
+    <div class="prio p4">P4</div>
+    <div>
+      <div class="name">Cola de generaciones con BullMQ</div>
+      <div class="desc">Si varios usuarios generan simultáneamente, actualmente no hay límite de concurrencia. BullMQ + Redis permite limitar jobs paralelos, reintentos automáticos y prioridades.</div>
+    </div>
+  </div>
+
+  <h3>Cronograma sugerido</h3>
+  <table>
+    <thead><tr><th>Semana</th><th>Objetivo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Semana 1</strong></td><td>Prioridad 1 completa: descarga, setup automático, verificar imagen</td></tr>
+      <tr><td><strong>Semana 2</strong></td><td>Toast notifications + Deploy en Railway/Vercel</td></tr>
+      <tr><td><strong>Semana 3</strong></td><td>Compartir link público + Notificación de browser</td></tr>
+      <tr><td><strong>Semana 4</strong></td><td>SSE para reemplazar polling + Primeros tests</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <div class="callout-title">Consejo clave</div>
+    <strong>Deploy en semana 2 es prioritario</strong> — tener el sistema en producción real descubre bugs que no aparecen en local (CORS, variables de entorno, latencia de red, comportamiento de Veo en producción). El feedback de usuarios reales vale más que cualquier feature nueva.
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<div style="text-align:center; padding: 40px 0 20px; border-top: 1px solid var(--border); margin-top: 48px;">
+  <p style="color: var(--text-muted); font-size: 12px;">
+    Veo Generator — MVP v1.0 · Generado con Claude Code · Marzo 2026
+  </p>
+</div>
+
+</body>
+</html>

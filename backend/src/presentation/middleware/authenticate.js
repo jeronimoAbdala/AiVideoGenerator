@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+const jwt    = require('jsonwebtoken');
 const config = require('../../core/config');
 const { UnauthorizedError } = require('../../core/errors');
 
@@ -10,7 +10,8 @@ module.exports = function authenticate(req, res, next) {
 
   const token = header.slice(7);
   try {
-    req.admin = jwt.verify(token, config.jwtSecret);
+    const decoded = jwt.verify(token, config.jwtSecret);
+    req.user = { id: decoded.sub, email: decoded.email, role: decoded.role };
     next();
   } catch {
     next(new UnauthorizedError('Invalid or expired token'));

@@ -1,26 +1,26 @@
-const jwt = require('jsonwebtoken');
-const config = require('../../../core/config');
+const jwt     = require('jsonwebtoken');
+const bcrypt  = require('bcryptjs');
+const config  = require('../../../core/config');
 const { UnauthorizedError } = require('../../../core/errors');
+const userRepo     = require('../../../infrastructure/db/UserRepository');
+const auditLogRepo = require('../../../infrastructure/db/AuditLogRepository');
 
 class LoginUseCase {
-  /**
-   * Single-admin login. Credentials come from env vars.
-   * No DB user table required.
-   */
   async execute({ email, password }) {
-    if (
-      email.toLowerCase() !== config.adminEmail.toLowerCase() ||
-      password !== config.adminPassword
-    ) {
-      throw new UnauthorizedError('Invalid email or password');
-    }
+    const user = await userRepo.findByEmail(email.toLowerCase());
+    if (!user) throw new UnauthorizedError('Invalid email or password');
 
-    const payload = { sub: 'admin', email: config.adminEmail, role: 'admin' };
-    const token = jwt.sign(payload, config.jwtSecret, { expiresIn: '30d' });
+    const valid = await bcrypt.compare(password, user.password);
+    if (!valid) throw new UnauthorizedError('Invalid email or password');
+
+    const payload = { sub: user.id, email: user.email, role: user.role };
+    const token   = jwt.sign(payload, config.jwtSecret, { expiresIn: '30d' });
+
+    auditLogRepo.create({ userId: user.id, action: 'LOGIN' }).catch(() => {});
 
     return {
       token,
-      user: { id: 'admin', email: config.adminEmail, role: 'admin' }
+      user: { id: user.id, email: user.email, name: user.name, role: user.role }
     };
   }
 }

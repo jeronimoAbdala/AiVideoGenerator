@@ -1,4 +1,4 @@
-const router       = require('express').Router();
+const router            = require('express').Router();
 const statusUseCase     = require('../../domain/usecases/generations/GetGenerationStatusUseCase');
 const regenerateUseCase = require('../../domain/usecases/generations/RegenerateWithObservationsUseCase');
 
@@ -14,7 +14,11 @@ router.get('/:id/status', async (req, res, next) => {
 router.post('/:id/regenerate', async (req, res, next) => {
   try {
     const { model } = req.body;
-    const newGen = await regenerateUseCase.execute({ generationId: req.params.id, model });
+    const newGen = await regenerateUseCase.execute({
+      generationId: req.params.id,
+      model,
+      userId: req.user.id
+    });
     res.status(201).json(newGen);
   } catch (err) { next(err); }
 });

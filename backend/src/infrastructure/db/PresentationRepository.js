@@ -2,17 +2,18 @@ const prisma = require('./prismaClient');
 const { NotFoundError } = require('../../core/errors');
 
 class PresentationRepository {
-  async create({ title, basePrompt }) {
+  async create({ title, basePrompt, userId = null }) {
     return prisma.presentation.create({
-      data: { title, basePrompt }
+      data: { title, basePrompt, userId }
     });
   }
 
-  async findAll({ page = 1, limit = 20 } = {}) {
-    const skip = (page - 1) * limit;
+  async findAll({ page = 1, limit = 20, userId = null } = {}) {
+    const skip  = (page - 1) * limit;
+    const where = { deletedAt: null, ...(userId ? { userId } : {}) };
     const [items, total] = await Promise.all([
       prisma.presentation.findMany({
-        where:   { deletedAt: null },
+        where,
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
@@ -24,7 +25,7 @@ class PresentationRepository {
           }
         }
       }),
-      prisma.presentation.count({ where: { deletedAt: null } })
+      prisma.presentation.count({ where })
     ]);
     return { items, total, page, limit };
   }

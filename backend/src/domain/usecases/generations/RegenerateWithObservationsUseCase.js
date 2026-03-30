@@ -1,38 +1,40 @@
-const generationRepo     = require('../../../infrastructure/db/GenerationRepository');
-const presentationRepo   = require('../../../infrastructure/db/PresentationRepository');
-const GenerateUseCase    = require('./GeneratePresentationUseCase');
+const generationRepo   = require('../../../infrastructure/db/GenerationRepository');
+const presentationRepo = require('../../../infrastructure/db/PresentationRepository');
+const GenerateUseCase  = require('./GeneratePresentationUseCase');
+const auditLogRepo     = require('../../../infrastructure/db/AuditLogRepository');
 
-/**
- * Builds an enhanced prompt from the base prompt + timestamped observations,
- * then submits a new Veo generation.
- */
 class RegenerateWithObservationsUseCase {
-  async execute({ generationId, model = 'veo-2.0-generate-001' }) {
+  async execute({ generationId, model = 'veo-2.0-generate-001', userId = null }) {
     const generation   = await generationRepo.findById(generationId);
     const presentation = await presentationRepo.findById(generation.presentationId);
 
-    if (!generation.observations?.length) {
-      // No observations — regenerate with original prompt
-    }
-
     const enhancedPrompt = this._buildEnhancedPrompt(presentation.basePrompt, generation.observations);
 
-    // Create next generation row
-    const nextNumber  = await generationRepo.nextGenerationNumber(generation.presentationId);
-    const newGen      = await generationRepo.create({
-      presentationId:  generation.presentationId,
+    const nextNumber = await generationRepo.nextGenerationNumber(generation.presentationId);
+    const newGen     = await generationRepo.create({
+      presentationId:   generation.presentationId,
       generationNumber: nextNumber,
       enhancedPrompt,
-      durationSeconds: generation.durationSeconds
+      durationSeconds:  generation.durationSeconds
     });
 
-    // Kick off Veo
     await GenerateUseCase.execute({
-      generationId:   newGen.id,
-      prompt:         enhancedPrompt,
+      generationId:    newGen.id,
+      prompt:          enhancedPrompt,
       model,
-      durationSeconds: generation.durationSeconds
+      durationSeconds: generation.durationSeconds,
+      userId
     });
+
+    if (userId) {
+      auditLogRepo.create({
+        userId,
+        action:   'REGENERATE',
+        entity:   'Generation',
+        entityId: newGen.id,
+        metadata: { previousGenerationId: generationId, model }
+      }).catch(() => {});
+    }
 
     return newGen;
   }

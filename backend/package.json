@@ -2,6 +2,9 @@
   "name": "veo-generator-backend",
   "version": "1.0.0",
   "main": "server.js",
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "scripts": {
     "start": "node src/presentation/server.js",
     "start:legacy": "node server.js",
@@ -10,11 +13,13 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
+    "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio"
   },
   "dependencies": {
     "@google/genai": "^1.45.0",
     "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
     "chalk": "^4.1.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

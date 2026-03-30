@@ -10,13 +10,16 @@ const generateUseCase = require('../../domain/usecases/generations/GeneratePrese
 // GET /api/presentations
 router.get('/', async (req, res, next) => {
   try {
-    const result = await listUseCase.execute(req.query);
+    const result = await listUseCase.execute({
+      ...req.query,
+      userId: req.user.id,
+      role:   req.user.role
+    });
     res.json(result);
   } catch (err) { next(err); }
 });
 
-// POST /api/presentations — supports both JSON (text) and multipart (image)
-// multipart fields: title, basePrompt (optional), model, durationSeconds, file (image)
+// POST /api/presentations
 router.post('/', (req, res, next) => {
   uploadImage(req, res, async (uploadErr) => {
     if (uploadErr) return next(uploadErr);
@@ -25,16 +28,16 @@ router.post('/', (req, res, next) => {
       const sourceImagePath = req.file ? req.file.path : null;
 
       const { presentation, generation } = await createUseCase.execute({
-        title, basePrompt, sourceImagePath
+        title, basePrompt, sourceImagePath, userId: req.user.id
       });
 
-      // Fire-and-forget: submit to Veo
       generateUseCase.execute({
         generationId:    generation.id,
         prompt:          basePrompt,
         model:           model || 'veo-2.0-generate-001',
         durationSeconds: parseInt(durationSeconds, 10) || 5,
-        imagePath:       sourceImagePath
+        imagePath:       sourceImagePath,
+        userId:          req.user.id
       }).catch(err => console.error('[generate] submit error:', err.message));
 
       res.status(201).json({ presentation, generation });
@@ -53,7 +56,11 @@ router.get('/:id', async (req, res, next) => {
 // DELETE /api/presentations/:id
 router.delete('/:id', async (req, res, next) => {
   try {
-    const result = await deleteUseCase.execute({ id: req.params.id });
+    const result = await deleteUseCase.execute({
+      id:     req.params.id,
+      userId: req.user.id,
+      role:   req.user.role
+    });
     res.json(result);
   } catch (err) { next(err); }
 });

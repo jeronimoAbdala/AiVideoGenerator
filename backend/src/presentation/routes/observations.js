@@ -9,7 +9,8 @@ router.post('/generations/:generationId/observations', async (req, res, next) =>
     const obs = await addUseCase.execute({
       generationId: req.params.generationId,
       timestampMs,
-      text
+      text,
+      userId: req.user.id
     });
     res.status(201).json(obs);
   } catch (err) { next(err); }

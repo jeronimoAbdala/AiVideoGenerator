@@ -57,7 +57,7 @@ const s = {
     padding: '12px 16px', marginBottom: '16px', color: '#fca5a5', fontSize: '13px', display: 'flex', gap: '8px'
   },
 
-  // Requests table
+  // Tables
   table:  { width: '100%', borderCollapse: 'collapse', fontSize: '12px' },
   th:     { textAlign: 'left', color: '#555', fontWeight: '600', padding: '6px 10px', borderBottom: '1px solid #222', textTransform: 'uppercase', fontSize: '10px' },
   td:     { padding: '7px 10px', borderBottom: '1px solid #1a1a1a', color: '#ccc' },
@@ -83,7 +83,26 @@ const fmt = {
   type: (t) => t === 'video' ? '🎬' : '💬'
 };
 
-const TYPE_COLOR = { video: '#06b6d4', text: '#7c3aed' };
+const ACTION_LABEL = {
+  LOGIN:                'Inicio de sesión',
+  LOGOUT:               'Cierre de sesión',
+  CREATE_PRESENTATION:  'Nueva presentación',
+  DELETE_PRESENTATION:  'Eliminó presentación',
+  GENERATE_VIDEO:       'Generó video',
+  ADD_OBSERVATION:      'Añadió observación',
+  DELETE_OBSERVATION:   'Eliminó observación',
+  REGENERATE:           'Regeneró video',
+  CREATE_USER:          'Creó usuario',
+  DELETE_USER:          'Eliminó usuario'
+};
+
+const ACTION_COLOR = {
+  LOGIN: '#22c55e', LOGOUT: '#888',
+  CREATE_PRESENTATION: '#60a5fa', DELETE_PRESENTATION: '#ef4444',
+  GENERATE_VIDEO: '#7c3aed', REGENERATE: '#a855f7',
+  ADD_OBSERVATION: '#f59e0b', DELETE_OBSERVATION: '#888',
+  CREATE_USER: '#22d3ee', DELETE_USER: '#ef4444'
+};
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Settings() {
@@ -91,29 +110,37 @@ export default function Settings() {
   const [selectedModel, setSelectedModel]   = useState('gemini-1.5-flash');
   const [providers, setProviders]           = useState([]);
   const [saved, setSaved]                   = useState(false);
+
+  // Usage stats from legacy usageTracker
   const [stats, setStats]                   = useState(null);
   const [loadingStats, setLoadingStats]     = useState(true);
+
+  // Audit stats from DB
+  const [auditStats, setAuditStats]         = useState(null);
+
   const intervalRef = useRef(null);
 
-  // Load settings once
   useEffect(() => {
     api.get('/settings').then(s => {
-      if (s.geminiApiKey)  setGeminiApiKey(s.geminiApiKey);
+      if (s.geminiApiKey) setGeminiApiKey(s.geminiApiKey);
     }).catch(console.error);
     api.get('/providers').then(setProviders).catch(console.error);
   }, []);
 
-  // Poll usage stats every 5s
   const fetchStats = useCallback(() => {
     api.get('/usage').then(data => {
       setStats(data);
       setLoadingStats(false);
     }).catch(() => setLoadingStats(false));
+
+    api.get('/audit/stats').then(data => {
+      setAuditStats(data);
+    }).catch(console.error);
   }, []);
 
   useEffect(() => {
     fetchStats();
-    intervalRef.current = setInterval(fetchStats, 5000);
+    intervalRef.current = setInterval(fetchStats, 10000);
     return () => clearInterval(intervalRef.current);
   }, [fetchStats]);
 
@@ -133,7 +160,7 @@ export default function Settings() {
   }
 
   async function handleReset() {
-    if (!confirm('¿Resetear todos los datos de uso? Esta acción no se puede deshacer.')) return;
+    if (!confirm('¿Resetear los datos de uso? Esta acción no se puede deshacer.')) return;
     await api.del('/usage');
     fetchStats();
   }
@@ -147,14 +174,14 @@ export default function Settings() {
         <span>{isCrit ? '🚨' : '⚠️'}</span>
         <span>
           <strong>{isCrit ? 'CRITICAL: ' : 'WARNING: '}</strong>
-          Total spend {fmt.usd(stats.totalCost)} has exceeded the ${isCrit ? '10' : '5'} threshold.
-          {isCrit ? ' Consider pausing API calls.' : ' Monitor usage carefully.'}
+          Gasto total {fmt.usd(stats.totalCost)} superó el umbral de ${isCrit ? '10' : '5'}.
+          {isCrit ? ' Considera pausar llamadas a la API.' : ' Monitorea el uso.'}
         </span>
       </div>
     );
   }
 
-  // ─── KPI cards ──────────────────────────────────────────────────────────────
+  // ─── KPI cards — usage tracker (cost) ───────────────────────────────────────
   function StatCards() {
     if (!stats) return null;
     const costAccent = stats.alertLevel === 'critical' ? '#991b1b'
@@ -163,55 +190,77 @@ export default function Settings() {
     return (
       <div style={s.cardGrid}>
         <div style={s.card(costAccent)}>
-          <div style={s.cardLabel}>Total Cost</div>
+          <div style={s.cardLabel}>Costo Total</div>
           <div style={{ ...s.cardValue, color: stats.alertLevel === 'critical' ? '#fca5a5' : stats.alertLevel === 'warning' ? '#fbbf24' : '#fff' }}>
             {fmt.usd(stats.totalCost)}
           </div>
-          <div style={s.cardSub}>all time</div>
+          <div style={s.cardSub}>todo el tiempo</div>
         </div>
-
         <div style={s.card()}>
-          <div style={s.cardLabel}>Today</div>
+          <div style={s.cardLabel}>Hoy</div>
           <div style={s.cardValue}>{fmt.usd(stats.costToday)}</div>
-          <div style={s.cardSub}>this calendar day</div>
+          <div style={s.cardSub}>este día</div>
         </div>
-
         <div style={s.card()}>
-          <div style={s.cardLabel}>This Session</div>
+          <div style={s.cardLabel}>Esta Sesión</div>
           <div style={s.cardValue}>{fmt.usd(stats.costSession)}</div>
-          <div style={s.cardSub}>since server start</div>
+          <div style={s.cardSub}>desde reinicio</div>
         </div>
-
         <div style={s.card()}>
           <div style={s.cardLabel}>Requests</div>
           <div style={s.cardValue}>{fmt.num(stats.totalRequests)}</div>
-          <div style={s.cardSub}>avg {fmt.usd(stats.avgCostPerRequest)} ea.</div>
-        </div>
-
-        <div style={s.card()}>
-          <div style={s.cardLabel}>Input Tokens</div>
-          <div style={s.cardValue}>{fmt.num(stats.totalInputTokens)}</div>
-          <div style={s.cardSub}>prompt tokens</div>
-        </div>
-
-        <div style={s.card()}>
-          <div style={s.cardLabel}>Output Tokens</div>
-          <div style={s.cardValue}>{fmt.num(stats.totalOutputTokens)}</div>
-          <div style={s.cardSub}>completion tokens</div>
+          <div style={s.cardSub}>avg {fmt.usd(stats.avgCostPerRequest)} c/u</div>
         </div>
       </div>
     );
   }
 
-  // ─── Daily bar chart ─────────────────────────────────────────────────────────
-  function DailyChart() {
-    if (!stats?.requestsPerDay?.length) return (
-      <div style={{ color: '#444', fontSize: '13px', padding: '8px 0' }}>No requests yet.</div>
+  // ─── Video generation stats from DB ─────────────────────────────────────────
+  function GenerationCards() {
+    if (!auditStats?.generationStats) return null;
+    const g = auditStats.generationStats;
+    return (
+      <div style={s.cardGrid}>
+        <div style={s.card()}>
+          <div style={s.cardLabel}>Generaciones</div>
+          <div style={s.cardValue}>{fmt.num(g.total)}</div>
+          <div style={s.cardSub}>total creadas</div>
+        </div>
+        <div style={s.card('#14532d')}>
+          <div style={s.cardLabel}>Completadas</div>
+          <div style={{ ...s.cardValue, color: '#22c55e' }}>{fmt.num(g.completed)}</div>
+          <div style={s.cardSub}>{g.total > 0 ? Math.round((g.completed/g.total)*100) : 0}% éxito</div>
+        </div>
+        <div style={s.card(g.failed > 0 ? '#450a0a' : '#2a2a2a')}>
+          <div style={s.cardLabel}>Fallidas</div>
+          <div style={{ ...s.cardValue, color: g.failed > 0 ? '#ef4444' : '#fff' }}>{fmt.num(g.failed)}</div>
+          <div style={s.cardSub}>errores</div>
+        </div>
+        <div style={s.card()}>
+          <div style={s.cardLabel}>Duración Total</div>
+          <div style={s.cardValue}>{g.totalDurationSeconds}s</div>
+          <div style={s.cardSub}>video generado</div>
+        </div>
+        <div style={s.card()}>
+          <div style={s.cardLabel}>Hoy (acciones)</div>
+          <div style={s.cardValue}>{fmt.num(auditStats.today?.actions || 0)}</div>
+          <div style={s.cardSub}>acciones del día</div>
+        </div>
+      </div>
     );
-    const maxCount = Math.max(...stats.requestsPerDay.map(d => d.count), 1);
+  }
+
+  // ─── Daily activity chart ────────────────────────────────────────────────────
+  function DailyChart() {
+    // Merge data from usageTracker (requestsPerDay) with audit stats
+    const data = stats?.requestsPerDay || [];
+    if (!data.length) return (
+      <div style={{ color: '#444', fontSize: '13px', padding: '8px 0' }}>Sin requests aún.</div>
+    );
+    const maxCount = Math.max(...data.map(d => d.count), 1);
     return (
       <div>
-        {stats.requestsPerDay.map(day => (
+        {data.map(day => (
           <div key={day.date} style={s.barRow}>
             <div style={s.barLabel}>{day.date.slice(5)}</div>
             <div style={s.barTrack}>
@@ -225,22 +274,56 @@ export default function Settings() {
     );
   }
 
-  // ─── Last 10 requests table ──────────────────────────────────────────────────
-  function RequestsTable() {
-    if (!stats?.lastRequests?.length) return (
-      <div style={{ color: '#444', fontSize: '13px', padding: '8px 0' }}>No requests recorded yet.</div>
+  // ─── Recent activity from AuditLog ──────────────────────────────────────────
+  function ActivityLog() {
+    const logs = auditStats?.recentActivity || [];
+    if (!logs.length) return (
+      <div style={{ color: '#444', fontSize: '13px', padding: '8px 0' }}>Sin actividad registrada.</div>
     );
     return (
       <table style={s.table}>
         <thead>
           <tr>
-            <th style={s.th}>Time</th>
-            <th style={s.th}>Type</th>
-            <th style={s.th}>Model</th>
-            <th style={s.th}>In</th>
-            <th style={s.th}>Out</th>
-            <th style={s.th}>Cost</th>
-            <th style={s.th}>Prompt</th>
+            <th style={s.th}>Fecha</th>
+            <th style={s.th}>Usuario</th>
+            <th style={s.th}>Acción</th>
+            <th style={s.th}>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {logs.map(log => (
+            <tr key={log.id}>
+              <td style={s.tdMono}>{fmt.ts(log.createdAt)}</td>
+              <td style={s.td}>{log.user?.email || '—'}</td>
+              <td style={s.td}>
+                <span style={{ color: ACTION_COLOR[log.action] || '#888', fontSize: '12px' }}>
+                  {ACTION_LABEL[log.action] || log.action}
+                </span>
+              </td>
+              <td style={{ ...s.td, color: '#555', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {log.metadata ? JSON.stringify(log.metadata).slice(0, 60) : '—'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  // ─── Last 10 API requests (usageTracker) ─────────────────────────────────────
+  function RequestsTable() {
+    if (!stats?.lastRequests?.length) return (
+      <div style={{ color: '#444', fontSize: '13px', padding: '8px 0' }}>Sin requests registrados.</div>
+    );
+    return (
+      <table style={s.table}>
+        <thead>
+          <tr>
+            <th style={s.th}>Hora</th>
+            <th style={s.th}>Tipo</th>
+            <th style={s.th}>Modelo</th>
+            <th style={s.th}>Duración</th>
+            <th style={s.th}>Costo</th>
           </tr>
         </thead>
         <tbody>
@@ -248,17 +331,13 @@ export default function Settings() {
             <tr key={r.id}>
               <td style={s.tdMono}>{fmt.ts(r.timestamp)}</td>
               <td style={s.td}>
-                <span style={{ color: TYPE_COLOR[r.type] || '#888', fontSize: '13px' }}>
+                <span style={{ color: r.type === 'video' ? '#06b6d4' : '#7c3aed', fontSize: '13px' }}>
                   {fmt.type(r.type)} {r.type}
                 </span>
               </td>
               <td style={s.tdMono}>{r.model}</td>
-              <td style={s.td}>{r.type === 'video' ? `${r.durationSeconds}s` : fmt.num(r.inputTokens)}</td>
-              <td style={s.td}>{r.type === 'video' ? '—' : fmt.num(r.outputTokens)}</td>
+              <td style={s.td}>{r.type === 'video' ? `${r.durationSeconds}s` : `${fmt.num(r.inputTokens)} tkn`}</td>
               <td style={{ ...s.tdMono, color: '#7c3aed' }}>{fmt.usd(r.cost)}</td>
-              <td style={{ ...s.td, color: '#555', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {r.promptPreview || '—'}
-              </td>
             </tr>
           ))}
         </tbody>
@@ -269,17 +348,16 @@ export default function Settings() {
   // ─── Pricing reference ───────────────────────────────────────────────────────
   function PricingTable() {
     const rows = [
-      { model: 'gemini-1.5-flash',           input: '$0.0000005', output: '$0.000001'  },
-      { model: 'gemini-1.5-pro',             input: '$0.000003',  output: '$0.000006'  },
-      { model: 'gemini-2.0-flash',           input: '$0.000001',  output: '$0.000004'  },
-      { model: 'veo-2.0-generate-001',       input: '$0.05/s',    output: '—'          },
-      { model: 'veo-3.0-generate-preview',   input: '$0.10/s',    output: '—'          }
+      { model: 'veo-2.0-generate-001',       input: '$0.05/s',    output: '—' },
+      { model: 'veo-3.0-generate-preview',   input: '$0.10/s',    output: '—' },
+      { model: 'gemini-1.5-flash',           input: '$0.0000005', output: '$0.000001' },
+      { model: 'gemini-2.0-flash',           input: '$0.000001',  output: '$0.000004' }
     ];
     return (
       <table style={s.table}>
         <thead>
           <tr>
-            <th style={s.th}>Model</th>
+            <th style={s.th}>Modelo</th>
             <th style={s.th}>Input</th>
             <th style={s.th}>Output</th>
           </tr>
@@ -300,8 +378,8 @@ export default function Settings() {
   // ─── Render ──────────────────────────────────────────────────────────────────
   return (
     <div style={s.page}>
-      <h1 style={s.title}>Configuración & Usage</h1>
-      <p style={s.sub}>API settings and real-time cost tracking.</p>
+      <h1 style={s.title}>Configuración & Uso</h1>
+      <p style={s.sub}>Configuración de API y estadísticas de uso en tiempo real.</p>
 
       <AlertBanner />
 
@@ -310,10 +388,9 @@ export default function Settings() {
         <div style={s.row}>
           <span style={s.sectionTitle}>Google AI Studio</span>
           <span style={s.badge(googleConfigured)}>
-            {googleConfigured ? 'Configured' : 'No API key'}
+            {googleConfigured ? 'Configurado' : 'Sin API key'}
           </span>
         </div>
-
         <form onSubmit={handleSave}>
           <div style={s.field}>
             <div style={s.label}>Gemini API Key</div>
@@ -324,58 +401,60 @@ export default function Settings() {
               value={geminiApiKey}
               onChange={e => setGeminiApiKey(e.target.value)}
             />
-            <div style={s.hint}>
-              Get your free key at{' '}
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style={{ color: '#7c3aed' }}>
-                aistudio.google.com/apikey
-              </a>
-            </div>
           </div>
-
           <div style={s.field}>
-            <div style={s.label}>Default Text Model</div>
-            <select
-              style={s.select}
-              value={selectedModel}
-              onChange={e => setSelectedModel(e.target.value)}
-            >
-              <option value="gemini-1.5-flash">gemini-1.5-flash (fastest, cheapest)</option>
-              <option value="gemini-1.5-pro">gemini-1.5-pro (most capable)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash (latest)</option>
+            <div style={s.label}>Modelo de texto por defecto</div>
+            <select style={s.select} value={selectedModel} onChange={e => setSelectedModel(e.target.value)}>
+              <option value="gemini-1.5-flash">gemini-1.5-flash (rápido)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (último)</option>
             </select>
           </div>
-
-          <button type="submit" style={s.saveBtn}>Save Settings</button>
-          {saved && <span style={s.success}>&nbsp; ✓ Saved</span>}
+          <button type="submit" style={s.saveBtn}>Guardar</button>
+          {saved && <span style={s.success}>&nbsp; ✓ Guardado</span>}
         </form>
       </div>
 
-      {/* ── Usage Dashboard ── */}
+      {/* ── Video Generation Stats (from DB) ── */}
+      <div style={s.section}>
+        <div style={s.sectionTitle}>Estadísticas de Generación</div>
+        {auditStats ? <GenerationCards /> : (
+          <div style={{ color: '#555', fontSize: '13px' }}>Cargando...</div>
+        )}
+      </div>
+
+      {/* ── Cost Dashboard (usageTracker) ── */}
       <div style={s.section}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <span style={s.sectionTitle}>Usage Dashboard</span>
+          <span style={s.sectionTitle}>Dashboard de Costos</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '11px', color: '#444' }}>auto-refreshes every 5s</span>
-            <button onClick={handleReset} style={s.resetBtn}>Reset data</button>
+            <span style={{ fontSize: '11px', color: '#444' }}>auto-refresh 10s</span>
+            <button onClick={handleReset} style={s.resetBtn}>Reset</button>
           </div>
         </div>
-
         {loadingStats ? (
-          <div style={{ color: '#555', fontSize: '13px' }}>Loading...</div>
+          <div style={{ color: '#555', fontSize: '13px' }}>Cargando...</div>
         ) : (
           <StatCards />
         )}
       </div>
 
-      {/* ── Requests per Day ── */}
+      {/* ── Daily Activity ── */}
       <div style={s.section}>
-        <div style={s.sectionTitle}>Requests per Day (last 7 days)</div>
+        <div style={s.sectionTitle}>Actividad Diaria (últimos 7 días)</div>
         <DailyChart />
       </div>
 
-      {/* ── Last 10 Requests ── */}
+      {/* ── Recent Activity Log from DB ── */}
       <div style={s.section}>
-        <div style={s.sectionTitle}>Last 10 Requests</div>
+        <div style={s.sectionTitle}>Actividad Reciente</div>
+        <div style={{ overflowX: 'auto' }}>
+          <ActivityLog />
+        </div>
+      </div>
+
+      {/* ── Last API Requests ── */}
+      <div style={s.section}>
+        <div style={s.sectionTitle}>Últimas Requests a Veo</div>
         <div style={{ overflowX: 'auto' }}>
           <RequestsTable />
         </div>
@@ -383,11 +462,7 @@ export default function Settings() {
 
       {/* ── Pricing Reference ── */}
       <div style={s.section}>
-        <div style={s.sectionTitle}>Pricing Reference</div>
-        <div style={{ ...s.hint, marginBottom: '12px' }}>
-          Veo is billed per second of video generated. Text models are per token.
-          Edit <code style={{ color: '#7c3aed' }}>backend/services/usageTracker.js</code> to update prices.
-        </div>
+        <div style={s.sectionTitle}>Referencia de Precios</div>
         <PricingTable />
       </div>
     </div>
