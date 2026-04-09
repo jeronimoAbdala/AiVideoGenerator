@@ -1,54 +1,85 @@
-const fs = require('fs');
+const fs   = require('fs');
 const path = require('path');
+const http  = require('http');
+const https = require('https');
 const config = require('../../core/config');
 
 class LocalStorageAdapter {
   constructor() {
-    // Resolve relative to this file to be safe regardless of where Node is started
-    // __dirname = backend/src/infrastructure/storage -> up 3 levels to backend 
     this.baseUploadsDir = path.resolve(__dirname, '../../../data/uploads');
   }
 
   /**
-   * Download a video from a remote URL and save it to Local Storage.
+   * Download a video from a remote URL and save it to disk.
    * Returns the public URL for the stored file.
    */
-  async storeVideoFromUrl(remoteUrl, filename) {
-    const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
-    const response = await fetch(remoteUrl);
-    if (!response.ok) throw new Error(`Failed to fetch video: ${response.statusText}`);
+  storeVideoFromUrl(remoteUrl, filename) {
+    return new Promise((resolve, reject) => {
+      const videoDir  = path.join(this.baseUploadsDir, 'videos');
+      if (!fs.existsSync(videoDir)) fs.mkdirSync(videoDir, { recursive: true });
 
-    const buffer = Buffer.from(await response.arrayBuffer());
-    
-    const videoDir = path.join(this.baseUploadsDir, 'videos');
-    
-    // Ensure directory exists
-    if (!fs.existsSync(videoDir)) {
-      fs.mkdirSync(videoDir, { recursive: true });
-    }
-    
-    const filePath = path.join(videoDir, filename);
-    fs.writeFileSync(filePath, buffer);
+      const filePath  = path.join(videoDir, filename);
+      const fileStream = fs.createWriteStream(filePath);
 
-    // Return the public URL
-    return `${config.apiUrl}/uploads/videos/${filename}`;
+      const protocol = remoteUrl.startsWith('https') ? https : http;
+
+      const request = protocol.get(remoteUrl, (response) => {
+        if (response.statusCode === 301 || response.statusCode === 302) {
+          // Follow redirect
+          fileStream.close();
+          fs.unlinkSync(filePath);
+          this.storeVideoFromUrl(response.headers.location, filename).then(resolve).catch(reject);
+          return;
+        }
+
+        if (response.statusCode !== 200) {
+          fileStream.close();
+          fs.unlinkSync(filePath);
+          reject(new Error(`HTTP ${response.statusCode} fetching video from Veo`));
+          return;
+        }
+
+        response.pipe(fileStream);
+
+        fileStream.on('finish', () => {
+          fileStream.close();
+          const stat = fs.statSync(filePath);
+          if (stat.size === 0) {
+            fs.unlinkSync(filePath);
+            reject(new Error('Downloaded video file is empty'));
+            return;
+          }
+          resolve(`${config.apiUrl}/uploads/videos/${filename}`);
+        });
+
+        fileStream.on('error', (err) => {
+          fs.unlink(filePath, () => {});
+          reject(err);
+        });
+      });
+
+      request.on('error', (err) => {
+        fs.unlink(filePath, () => {});
+        reject(err);
+      });
+
+      request.setTimeout(60_000, () => {
+        request.destroy();
+        fs.unlink(filePath, () => {});
+        reject(new Error('Video download timed out after 60s'));
+      });
+    });
   }
 
-  async storeAudioFromBuffer(buffer, filename) {
-    if (!buffer) return null;
+  storeAudioFromBuffer(buffer, filename) {
+    if (!buffer) return Promise.resolve(null);
 
     const audioDir = path.join(this.baseUploadsDir, 'audio');
-    
-    // Ensure directory exists
-    if (!fs.existsSync(audioDir)) {
-      fs.mkdirSync(audioDir, { recursive: true });
-    }
+    if (!fs.existsSync(audioDir)) fs.mkdirSync(audioDir, { recursive: true });
 
     const filePath = path.join(audioDir, filename);
     fs.writeFileSync(filePath, buffer);
-
-    // Return the public URL
-    return `${config.apiUrl}/uploads/audio/${filename}`;
+    return Promise.resolve(`${config.apiUrl}/uploads/audio/${filename}`);
   }
 }
 

@@ -28,8 +28,9 @@ model User {
   role          UserRole       @default(USER)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
-  presentations Presentation[]
-  auditLogs     AuditLog[]
+  presentations   Presentation[]
+  auditLogs       AuditLog[]
+  promptTemplates PromptTemplate[]
 }
 
 model AuditLog {
@@ -94,4 +95,17 @@ model Observation {
   generation Generation @relation(fields: [generationId], references: [id], onDelete: Cascade)
 
   @@index([generationId])
+}
+
+model PromptTemplate {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  prompt    String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
