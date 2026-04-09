@@ -11,7 +11,10 @@
       "Bash(xargs grep:*)",
       "Bash(/c/Users/jeroa/Code/CloudeProjects/.claude/worktrees/funny-clarke/backend/.env.example:*)",
       "Bash(npx prisma:*)",
-      "Bash(node -e \"require\\(''./src/domain/usecases/generations/GeneratePresentationUseCase''\\); console.log\\(''OK''\\)\")"
+      "Bash(node -e \"require\\(''./src/domain/usecases/generations/GeneratePresentationUseCase''\\); console.log\\(''OK''\\)\")",
+      "Bash(grep -n \"videoFromMldev\\\\$1\\\\|function videoFrom\" \"C:/Users/jeroa/Code/CloudeProjects/.claude/worktrees/funny-clarke/node_modules/@google/genai/dist/node/index.cjs\")",
+      "Read(//c/Users/jeroa/Code/CloudeProjects/.claire/worktrees/funny-clarke/node_modules/@google/genai/dist/node/**)",
+      "Bash(sed -n '15236,15310p' \"C:/Users/jeroa/Code/CloudeProjects/.claude/worktrees/funny-clarke/node_modules/@google/genai/dist/node/index.cjs\")"
     ]
   }
 }

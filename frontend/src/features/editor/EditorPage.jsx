@@ -21,13 +21,6 @@ const s = {
   processingDot: { fontSize: '28px', marginBottom: '12px' },
   processingText: { fontSize: '14px', color: '#666' },
 
-  // Generation history
-  genRow:  { display: 'flex', gap: '8px', marginBottom: '16px', overflowX: 'auto', paddingBottom: '4px' },
-  genChip: (active) => ({
-    padding: '6px 12px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer', flexShrink: 0, border: 'none',
-    background: active ? '#7c3aed' : '#1a1a1a', color: active ? '#fff' : '#888'
-  }),
-
   // Panel
   panel:   { background: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: '10px', padding: '20px', marginBottom: '16px' },
   panelTitle: { fontSize: '13px', fontWeight: '600', color: '#fff', marginBottom: '14px' },
@@ -49,7 +42,43 @@ const s = {
   regenBtn: { width: '100%', padding: '12px', background: '#059669', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: '600' },
   regenHint:{ fontSize: '12px', color: '#555', textAlign: 'center', marginTop: '8px' },
 
-  backLink: { fontSize: '13px', color: '#555', cursor: 'pointer', marginBottom: '16px', display: 'inline-block' }
+  backLink: { fontSize: '13px', color: '#555', cursor: 'pointer', marginBottom: '16px', display: 'inline-block' },
+
+  // ── Timeline ──────────────────────────────────────────────────────────────
+  timeline:       { marginBottom: '20px' },
+  timelineTitle:  { fontSize: '11px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' },
+  timelineTrack:  { display: 'flex', alignItems: 'flex-start', gap: '0', overflowX: 'auto', paddingBottom: '8px' },
+  tlNode:         (active) => ({
+    display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer',
+    flexShrink: 0, position: 'relative'
+  }),
+  tlThumb:        (active) => ({
+    width: '100px', height: '56px', borderRadius: '6px', overflow: 'hidden',
+    border: `2px solid ${active ? '#7c3aed' : '#2a2a2a'}`,
+    background: '#111', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    transition: 'border-color 0.15s'
+  }),
+  tlThumbVideo:   { width: '100%', height: '100%', objectFit: 'cover' },
+  tlThumbPlaceholder: (status) => {
+    const map = { COMPLETED: '#22c55e22', PROCESSING: '#60a5fa22', PENDING: '#a8a29e22', FAILED: '#ef444422' };
+    return { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+             background: map[status] || '#111', fontSize: '20px' };
+  },
+  tlLabel:        (active) => ({
+    fontSize: '11px', fontWeight: '600', color: active ? '#7c3aed' : '#555', marginTop: '5px'
+  }),
+  tlStatus:       (status) => {
+    const map = { COMPLETED: '#22c55e', PROCESSING: '#60a5fa', PENDING: '#a8a29e', FAILED: '#ef4444' };
+    return { fontSize: '9px', color: map[status] || '#555', marginTop: '2px', textTransform: 'uppercase' };
+  },
+  tlArrow:        { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start',
+                    paddingTop: '18px', flexShrink: 0 },
+  tlArrowLine:    { width: '24px', height: '2px', background: '#2a2a2a' },
+  tlArrowHead:    { width: 0, height: 0, borderTop: '4px solid transparent', borderBottom: '4px solid transparent',
+                    borderLeft: '6px solid #2a2a2a' },
+  tlObsBadge:     { position: 'absolute', top: '-6px', right: '-6px', background: '#7c3aed', color: '#fff',
+                    fontSize: '9px', fontWeight: '700', borderRadius: '8px', padding: '1px 4px', minWidth: '14px',
+                    textAlign: 'center', lineHeight: '14px' },
 };
 
 function formatMs(ms) {
@@ -64,19 +93,133 @@ function parseTimeToMs(str) {
   return ((m || 0) * 60 + (s || 0)) * 1000;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
+// Thumbnail: shows first frame of a completed video, or an icon placeholder
+function GenThumbnail({ gen, active }) {
+  const statusIcon = { COMPLETED: '✓', PROCESSING: '⟳', PENDING: '◷', FAILED: '✕' };
+
+  return (
+    <div style={s.tlThumb(active)}>
+      {gen.videoUrl ? (
+        <video
+          style={s.tlThumbVideo}
+          src={gen.videoUrl}
+          preload="metadata"
+          muted
+          playsInline
+        />
+      ) : (
+        <div style={s.tlThumbPlaceholder(gen.status)}>
+          <span style={{ fontSize: '16px', opacity: 0.6 }}>{statusIcon[gen.status] || '?'}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Tooltip showing which observations triggered a version jump
+function ObsTooltip({ observations }) {
+  const [visible, setVisible] = useState(false);
+  if (!observations?.length) return null;
+
+  return (
+    <div
+      style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <div style={{ ...s.tlArrowLine }} />
+      <div style={{ position: 'absolute', top: '-4px' }}>
+        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#7c3aed', cursor: 'pointer' }} />
+      </div>
+      {visible && (
+        <div style={{
+          position: 'absolute', top: '16px', left: '50%', transform: 'translateX(-50%)',
+          background: '#111', border: '1px solid #333', borderRadius: '8px', padding: '10px',
+          width: '220px', zIndex: 10, fontSize: '11px', color: '#aaa', lineHeight: '1.5'
+        }}>
+          <div style={{ fontWeight: '600', color: '#fff', marginBottom: '6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Applied observations
+          </div>
+          {observations.map(o => (
+            <div key={o.id} style={{ marginBottom: '4px' }}>
+              <span style={{ color: '#7c3aed', fontFamily: 'monospace', fontSize: '10px' }}>{formatMs(o.timestampMs)} </span>
+              {o.text}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Full timeline component
+function VersionTimeline({ allGenerations, currentId, navigate }) {
+  if (allGenerations.length <= 1) return null;
+
+  // Sort ascending
+  const sorted = [...allGenerations].sort((a, b) => a.generationNumber - b.generationNumber);
+
+  return (
+    <div style={s.timeline}>
+      <div style={s.timelineTitle}>Version history</div>
+      <div style={s.timelineTrack}>
+        {sorted.map((gen, idx) => {
+          const isActive = gen.id === currentId;
+          const isLast   = idx === sorted.length - 1;
+          // observations that were applied going INTO this generation (from prev)
+          // For gen > 1, the generation itself stores the enhancedPrompt but observations
+          // belong to the *previous* generation. We show observations of prev gen as the "reason".
+          const prevGen          = idx > 0 ? sorted[idx - 1] : null;
+          const appliedObs       = prevGen?.observations || [];
+
+          return (
+            <React.Fragment key={gen.id}>
+              {idx > 0 && (
+                <div style={s.tlArrow}>
+                  {appliedObs.length > 0
+                    ? <ObsTooltip observations={appliedObs} />
+                    : <><div style={s.tlArrowLine} /><div style={s.tlArrowHead} /></>
+                  }
+                  <div style={s.tlArrowHead} />
+                </div>
+              )}
+              <div
+                style={s.tlNode(isActive)}
+                onClick={() => navigate(`/editor/${gen.id}`)}
+                title={`v${gen.generationNumber} — ${gen.status}`}
+              >
+                <div style={{ position: 'relative' }}>
+                  <GenThumbnail gen={gen} active={isActive} />
+                  {gen.observations?.length > 0 && !isLast && (
+                    <div style={s.tlObsBadge}>{gen.observations.length}</div>
+                  )}
+                </div>
+                <div style={s.tlLabel(isActive)}>v{gen.generationNumber}</div>
+                <div style={s.tlStatus(gen.status)}>
+                  {gen.status.charAt(0) + gen.status.slice(1).toLowerCase()}
+                </div>
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Component ────────────────────────────────────────────────────────────
 export default function EditorPage() {
   const { generationId } = useParams();
   const navigate = useNavigate();
 
-  const [generation, setGeneration]       = useState(null);
-  const [presentation, setPresentation]   = useState(null);
+  const [generation, setGeneration]         = useState(null);
+  const [presentation, setPresentation]     = useState(null);
   const [allGenerations, setAllGenerations] = useState([]);
-  const [observations, setObservations]   = useState([]);
-  const [obsText, setObsText]             = useState('');
-  const [obsTime, setObsTime]             = useState('0:00');
-  const [loading, setLoading]             = useState(true);
-  const [regenerating, setRegenerating]   = useState(false);
+  const [observations, setObservations]     = useState([]);
+  const [obsText, setObsText]               = useState('');
+  const [obsTime, setObsTime]               = useState('0:00');
+  const [loading, setLoading]               = useState(true);
+  const [regenerating, setRegenerating]     = useState(false);
   const videoRef = useRef(null);
   const pollRef  = useRef(null);
 
@@ -108,16 +251,10 @@ export default function EditorPage() {
   }, [fetchGeneration]);
 
   useEffect(() => {
-    if (generation?.status === 'PROCESSING' || generation?.status === 'PENDING') {
-      // keep polling
+    if (generation && generation.presentationId) {
+      fetchPresentation(generation.presentationId).catch(console.error);
     }
-    if (generation && !presentation) {
-      // load full presentation once
-      api.get(`/generations/${generationId}/status`).then(g => {
-        if (g.presentationId) fetchPresentation(g.presentationId).catch(console.error);
-      });
-    }
-  }, [generation]);
+  }, [generation?.presentationId]);
 
   async function handleAddObservation(e) {
     e.preventDefault();
@@ -132,6 +269,8 @@ export default function EditorPage() {
         text: obsText.trim()
       });
       setObservations(prev => [...prev, obs].sort((a, b) => a.timestampMs - b.timestampMs));
+      // Refresh allGenerations so timeline obs badge updates
+      if (generation?.presentationId) fetchPresentation(generation.presentationId).catch(() => {});
       setObsText('');
     } catch (err) {
       alert(err.message);
@@ -141,6 +280,7 @@ export default function EditorPage() {
   async function handleDeleteObservation(id) {
     await api.del(`/observations/${id}`);
     setObservations(prev => prev.filter(o => o.id !== id));
+    if (generation?.presentationId) fetchPresentation(generation.presentationId).catch(() => {});
   }
 
   async function handleRegenerate() {
@@ -155,13 +295,12 @@ export default function EditorPage() {
     }
   }
 
-  // Capture current video time for observation
   function captureTime() {
     if (videoRef.current) {
       const t = videoRef.current.currentTime;
       const m = Math.floor(t / 60);
-      const s = Math.floor(t % 60).toString().padStart(2, '0');
-      setObsTime(`${m}:${s}`);
+      const sec = Math.floor(t % 60).toString().padStart(2, '0');
+      setObsTime(`${m}:${sec}`);
     }
   }
 
@@ -171,12 +310,17 @@ export default function EditorPage() {
   const isProcessing = generation.status === 'PENDING' || generation.status === 'PROCESSING';
   const isFailed     = generation.status === 'FAILED';
 
+  // Merge live observations into allGenerations for badge accuracy
+  const generationsForTimeline = allGenerations.map(g =>
+    g.id === generationId ? { ...g, observations } : g
+  );
+
   return (
     <div>
       <div style={s.backLink} onClick={() => navigate('/')}>← Dashboard</div>
 
       <div style={s.page}>
-        {/* ── Left: video + generations ── */}
+        {/* ── Left: video + timeline ── */}
         <div style={s.left}>
           {presentation && <div style={s.title}>{presentation.title}</div>}
           <span style={s.genBadge(generation.status)}>
@@ -184,20 +328,12 @@ export default function EditorPage() {
             {isProcessing && ' — checking every 5s…'}
           </span>
 
-          {/* Generation history tabs */}
-          {allGenerations.length > 1 && (
-            <div style={s.genRow}>
-              {allGenerations.map(g => (
-                <button
-                  key={g.id}
-                  style={s.genChip(g.id === generationId)}
-                  onClick={() => navigate(`/editor/${g.id}`)}
-                >
-                  v{g.generationNumber}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Visual version timeline */}
+          <VersionTimeline
+            allGenerations={generationsForTimeline}
+            currentId={generationId}
+            navigate={navigate}
+          />
 
           {/* Video player */}
           <div style={s.videoBox}>
@@ -223,6 +359,16 @@ export default function EditorPage() {
               </div>
             ) : null}
           </div>
+
+          {generation.videoUrl && (
+            <a
+              href={generation.videoUrl}
+              download={`gen-${generation.generationNumber}.mp4`}
+              style={{ display: 'inline-block', marginTop: '10px', fontSize: '13px', color: '#7c3aed', textDecoration: 'none' }}
+            >
+              ↓ Download video
+            </a>
+          )}
         </div>
 
         {/* ── Right: observations + regenerate ── */}
