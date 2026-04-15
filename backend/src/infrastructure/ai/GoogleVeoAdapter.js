@@ -1,9 +1,23 @@
+const path   = require('path');
+const fs     = require('fs');
 const config = require('../../core/config');
 
 class GoogleVeoAdapter {
+  /** Read API key — prefers settings.json override, falls back to env var */
+  _getApiKey() {
+    try {
+      const settingsPath = path.resolve(__dirname, '../../../data/settings.json');
+      const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+      if (settings.geminiApiKey) return settings.geminiApiKey;
+    } catch {
+      // file not found or invalid JSON — use env var
+    }
+    return config.gemini.apiKey;
+  }
+
   getClient() {
     const { GoogleGenAI } = require('@google/genai');
-    return new GoogleGenAI({ apiKey: config.gemini.apiKey });
+    return new GoogleGenAI({ apiKey: this._getApiKey() });
   }
 
   async submitTextToVideo({ prompt, model = 'veo-2.0-generate-001', durationSeconds = 5, aspectRatio = '16:9' }) {

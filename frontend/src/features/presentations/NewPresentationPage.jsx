@@ -50,6 +50,7 @@ const s = {
 
 export default function NewPresentationPage() {
   const [mode, setMode]                 = useState('text');
+  const [title, setTitle]               = useState('');
   const [basePrompt, setBasePrompt]     = useState('');
   const [model, setModel]               = useState('veo-2.0-generate-001');
   const [durationSeconds, setDuration]  = useState(5);
@@ -129,6 +130,7 @@ export default function NewPresentationPage() {
     setLoading(true);
     try {
       const formData = new FormData();
+      formData.append('title', title.trim());
       formData.append('basePrompt', basePrompt);
       formData.append('model', model);
       formData.append('durationSeconds', String(durationSeconds));
@@ -155,6 +157,16 @@ export default function NewPresentationPage() {
 
       <form onSubmit={handleSubmit}>
         <div style={s.card}>
+          {/* Title */}
+          <label style={s.label}>Title</label>
+          <input
+            style={s.input}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            placeholder="E.g.: Product launch campaign…"
+            maxLength={120}
+          />
+
           {/* Mode toggle */}
           <div style={s.tabs}>
             <button type="button" style={s.tab(mode === 'text')}  onClick={() => setMode('text')}>Text to Video</button>

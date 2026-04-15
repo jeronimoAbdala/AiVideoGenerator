@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Custom Properties — Tema Claro ────────────────────────────────────────── */
+:root {
+  --bg-primary:   #FAFAFA;
+  --bg-secondary: #F5F3FF;
+  --bg-card:      #FFFFFF;
+  --border:       rgba(0, 0, 0, 0.08);
+  --border-brand: rgba(124, 58, 237, 0.18);
+  --border-hover: rgba(124, 58, 237, 0.45);
+  --text-primary: #1E1B4B;
+  --text-body:    #374151;
+  --text-muted:   #6B7280;
+  --brand:        #7C3AED;
+  --brand-light:  #A78BFA;
+  --brand-ultra:  #EDE9FE;
+  --brand-glow:   rgba(124, 58, 237, 0.18);
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-body);
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: #F5F3FF; }
+::-webkit-scrollbar-thumb { background: #C4B5FD; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+/* ─── Selection ─────────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(124, 58, 237, 0.15);
+  color: #1E1B4B;
+}
+
+/* ─── Typography ─────────────────────────────────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 50%, #EC4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-dark {
+  background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-shimmer {
+  background: linear-gradient(
+    90deg,
+    #7C3AED 0%,
+    #A78BFA 25%,
+    #7C3AED 50%,
+    #A78BFA 75%,
+    #7C3AED 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% center; }
+  to   { background-position: -200% center; }
+}
+
+/* ─── Glass morphism — Tema Claro ────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-brand);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-hover {
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.glass-hover:hover {
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 24px rgba(124, 58, 237, 0.12), 0 1px 4px rgba(0,0,0,0.04);
+}
+
+/* ─── Glow effects ───────────────────────────────────────────────────────────── */
+.glow-text {
+  text-shadow: 0 0 40px rgba(124, 58, 237, 0.25);
+}
+
+.glow-border {
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 0 20px rgba(124, 58, 237, 0.12);
+}
+
+.shadow-card {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(124,58,237,0.08);
+}
+
+/* CTA button ring pulse */
+@keyframes ring-pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4); }
+  50%       { box-shadow: 0 4px 24px rgba(124, 58, 237, 0.6); }
+}
+.ring-pulse {
+  animation: ring-pulse 2.5s ease-in-out infinite;
+}
+
+/* ─── Dot grid background — Claro ─────────────────────────────────────────────── */
+.dot-grid {
+  background-image: radial-gradient(rgba(124, 58, 237, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ─── Fade-up ─────────────────────────────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fade-up 0.7s ease forwards; }
+
+/* ─── Step connector line ─────────────────────────────────────────────────────── */
+.step-line {
+  background: linear-gradient(90deg, transparent, rgba(124,58,237,0.3), transparent);
+}
+
+/* ─── Input focus ─────────────────────────────────────────────────────────────── */
+.input-glow:focus {
+  outline: none;
+  border-color: rgba(124, 58, 237, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
+}
+
+/* ─── Video scanlines ─────────────────────────────────────────────────────────── */
+.scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.015) 2px,
+    rgba(0,0,0,0.015) 4px
+  );
+}
+
+/* ─── Gradient border ─────────────────────────────────────────────────────────── */
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(124,58,237,0.4), rgba(167,139,250,0.2), rgba(236,72,153,0.15));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Badge ──────────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(124, 58, 237, 0.08);
+  border: 1px solid rgba(124, 58, 237, 0.20);
+  color: #7C3AED;
+}
+
+/* ─── Cursor tipográfico ──────────────────────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: #7C3AED;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+
+/* ─── Avatar stack ────────────────────────────────────────────────────────────── */
+.avatar-stack .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-primary);
+  margin-left: -8px;
+}
+.avatar-stack .avatar:first-child { margin-left: 0; }
+
+/* ─── Section alternada ──────────────────────────────────────────────────────── */
+.section-alt {
+  background: var(--bg-secondary);
+}
